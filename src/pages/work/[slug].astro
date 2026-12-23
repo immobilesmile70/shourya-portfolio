@@ -1,0 +1,77 @@
+---
+import Shell from '../../components/Shell.astro'
+import { projects, type Project } from '../../projects'
+export function getStaticPaths() {
+  return projects.map((entry, index) => ({
+    params: { slug: entry.slug },
+    props: { entry, next: projects[(index + 1) % projects.length] },
+  }))
+}
+interface Props {
+  entry: Project
+  next: Project
+}
+const { entry: p, next } = Astro.props
+---
+
+<Shell title={p.title} description={p.summary}>
+  <div class="subhead">
+    <a class="text-link" href="/projects/">
+      ← All projects
+    </a>
+    <h1>
+      {p.title}
+      <span>.</span>
+    </h1>
+    <p class="lead">{p.lead}</p>
+    <div class="links">
+      {p.live && (
+        <a class="button" href={p.live}>
+          Open demo <span class="diagonal" aria-hidden="true"></span>
+        </a>
+      )}
+      {p.source && (
+        <a class="text-link" href={p.source}>
+          View source <span class="diagonal" aria-hidden="true"></span>
+        </a>
+      )}
+    </div>
+  </div>
+  <div class="study">
+    <div class="plate">
+      <figure>
+        <div class="mount">
+          <img src={p.cover.src} width={p.cover.width} height={p.cover.height} alt={p.cover.alt} />
+        </div>
+        <figcaption>{p.cover.caption}</figcaption>
+      </figure>
+      {p.detail && (
+        <figure>
+          <div class="mount">
+            <img
+              loading="lazy"
+              src={p.detail.src}
+              width={p.detail.width}
+              height={p.detail.height}
+              alt={p.detail.alt}
+            />
+          </div>
+          <figcaption>{p.detail.caption}</figcaption>
+        </figure>
+      )}
+    </div>
+    <div class="story">
+      <div class="label">{p.status}</div>
+      <p>{p.tools.join(' · ')}</p>
+      {p.notes.map(({ title, body }) => (
+        <section>
+          <h2>{title}</h2>
+          <p>{body}</p>
+        </section>
+      ))}
+    </div>
+  </div>
+  <a class="archive" href={'/work/' + next.slug + '/'}>
+    Next · {next.title} <span aria-hidden="true">→</span>
+  </a>
+</Shell>
